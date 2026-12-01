@@ -21,18 +21,20 @@ public class BooksController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetBooks()
     {
-        var books = await cntxt.Books.AsNoTracking().Select(b => new{
-                b.book_id,
-                b.title,
-                b.isbn,
-                b.publication_year,
-                author = new
-                {
-                    b.Author.author_id,
-                    b.Author.name
-                },
-                total_copies = b.Copies.Count,
-                available_copies = b.Copies.Count(c => c.status == "available")}).ToListAsync();
+        var books = await cntxt.Books.AsNoTracking().Select(b => new
+        {
+            b.book_id,
+            b.title,
+            b.isbn,
+            b.publication_year,
+            author = new
+            {
+                b.Author.author_id,
+                b.Author.name
+            },
+            total_copies = b.Copies.Count,
+            available_copies = b.Copies.Count(c => c.status == "available")
+        }).ToListAsync();
 
         return Ok(books);
     }
@@ -94,4 +96,32 @@ public class BooksController : ControllerBase
             new { book.book_id, book.title }
         );
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateBook(int id, UpdateBookDto dto)
+    {
+        var book = await cntxt.Books.FirstOrDefaultAsync(b => b.book_id == id);
+
+        if (book == null)
+        {
+            return NotFound("Book does not exist.");
+        }
+
+        var authorExists = await cntxt.Authors.AnyAsync(a => a.author_id == dto.author_id);
+
+        if (!authorExists)
+        {
+            return BadRequest("Author does not exist.");
+        }
+
+        book.author_id = dto.author_id;
+        book.title = dto.title;
+        book.isbn = dto.isbn;
+        book.publication_year = dto.publication_year;
+
+        await cntxt.SaveChangesAsync();
+
+        return NoContent();
+    }
+
 }
