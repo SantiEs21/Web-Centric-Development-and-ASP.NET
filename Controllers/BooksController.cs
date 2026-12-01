@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Data;
@@ -21,20 +20,30 @@ public class BooksController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetBooks()
     {
-        var books = await cntxt.Books.AsNoTracking().Select(b => new
-        {
-            b.book_id,
-            b.title,
-            b.isbn,
-            b.publication_year,
-            author = new
+        var books = await cntxt.Books
+            .AsNoTracking()
+            .Select(b => new
             {
-                b.Author.author_id,
-                b.Author.name
-            },
-            total_copies = b.Copies.Count,
-            available_copies = b.Copies.Count(c => c.status == "available")
-        }).ToListAsync();
+                b.book_id,
+                b.title,
+                b.isbn,
+                b.publication_year,
+                author = new
+                {
+                    b.Author.author_id,
+                    b.Author.name
+                },
+                categories = b.Categories.Select(c => new
+                {
+                    c.category_id,
+                    c.name
+                }).ToList(),
+                total_copies = b.Copies.Count,
+                available_copies = b.Copies.Count(
+                    c => c.status == "available"
+                )
+            })
+            .ToListAsync();
 
         return Ok(books);
     }
@@ -42,22 +51,30 @@ public class BooksController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetBookById(int id)
     {
-        var book = await cntxt.Books.AsNoTracking().Where(b => b.book_id == id).Select(b => new
-        {
-            b.book_id,
-            b.title,
-            b.isbn,
-            b.publication_year,
-            author = new
+        var book = await cntxt.Books
+            .AsNoTracking()
+            .Where(b => b.book_id == id)
+            .Select(b => new
             {
-                b.Author.author_id,
-                b.Author.name
-            },
-            total_copies = b.Copies.Count,
-            available_copies = b.Copies.Count(
+                b.book_id,
+                b.title,
+                b.isbn,
+                b.publication_year,
+                author = new
+                {
+                    b.Author.author_id,
+                    b.Author.name
+                },
+                categories = b.Categories.Select(c => new
+                {
+                    c.category_id,
+                    c.name
+                }).ToList(),
+                total_copies = b.Copies.Count,
+                available_copies = b.Copies.Count(
                     c => c.status == "available"
                 )
-        })
+            })
             .FirstOrDefaultAsync();
 
         if (book == null)
@@ -142,6 +159,85 @@ public class BooksController : ControllerBase
         }
 
         cntxt.Books.Remove(book);
+        await cntxt.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    [HttpGet("{id}/categories")]
+    public async Task<IActionResult> GetBookCategories(int id)
+    {
+        var book = await cntxt.Books
+            .AsNoTracking()
+            .Where(b => b.book_id == id)
+            .Select(b => new
+            {
+                b.book_id,
+                b.title,
+                categories = b.Categories.Select(c => new
+                {
+                    c.category_id,
+                    c.name
+                }).ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (book == null)
+        {
+            return NotFound("Book does not exist.");
+        }
+
+        return Ok(book);
+    }
+
+    [HttpPost("{id}/categories/{categoryId}")]
+    public async Task<IActionResult> AddCategoryToBook(int id, int categoryId)
+    {
+        var book = await cntxt.Books.Include(b => b.Categories).FirstOrDefaultAsync(b => b.book_id == id);
+
+        if (book == null)
+        {
+            return NotFound("Book does not exist.");
+        }
+
+        var category = await cntxt.Categories.FirstOrDefaultAsync(c => c.category_id == categoryId);
+
+        if (category == null)
+        {
+            return NotFound("Category does not exist.");
+        }
+
+        if (book.Categories.Any(c => c.category_id == categoryId))
+        {
+            return Conflict("Book already belongs to this category.");
+        }
+
+        book.Categories.Add(category);
+
+        await cntxt.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id}/categories/{categoryId}")]
+    public async Task<IActionResult> RemoveCategoryFromBook(int id, int categoryId)
+    {
+        var book = await cntxt.Books.Include(b => b.Categories).FirstOrDefaultAsync(b => b.book_id == id);
+
+        if (book == null)
+        {
+            return NotFound("Book does not exist.");
+        }
+
+        var category = book.Categories.FirstOrDefault(c => c.category_id == categoryId);
+
+        if (category == null)
+        {
+            return NotFound("Category is not associated with this book.");
+        }
+
+        book.Categories.Remove(category);
+
         await cntxt.SaveChangesAsync();
 
         return NoContent();
