@@ -124,4 +124,27 @@ public class BooksController : ControllerBase
         return NoContent();
     }
 
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteBook(int id)
+    {
+        var book = await cntxt.Books.FirstOrDefaultAsync(b => b.book_id == id);
+
+        if (book == null)
+        {
+            return NotFound("Book does not exist.");
+        }
+
+        var hasCopies = await cntxt.BookCopies.AnyAsync(c => c.book_id == id);
+
+        if (hasCopies)
+        {
+            return Conflict("Cannot delete a book with registered copies.");
+        }
+
+        cntxt.Books.Remove(book);
+        await cntxt.SaveChangesAsync();
+
+        return NoContent();
+    }
+
 }
