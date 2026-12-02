@@ -242,5 +242,31 @@ public class BooksController : ControllerBase
 
         return NoContent();
     }
+    [HttpGet("{id}/copies")]
+    public async Task<IActionResult> GetBookCopies(int id)
+    {
+        var book = await cntxt.Books.AsNoTracking()
+            .Where(b => b.book_id == id)
+            .Select(b => new
+            {
+                b.book_id,
+                b.title,
+                total_copies = b.Copies.Count,
+                available_copies = b.Copies.Count(
+                    c => c.status == "available"
+                ),
+                copies = b.Copies.Select(c => new
+                {
+                    c.copy_id,
+                    c.barcode,
+                    c.status
+                }).ToList()
+            })
+            .FirstOrDefaultAsync();
 
+        if (book == null)
+            return NotFound("Book does not exist.");
+
+        return Ok(book);
+    }
 }

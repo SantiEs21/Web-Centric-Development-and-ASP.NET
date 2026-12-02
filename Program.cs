@@ -12,13 +12,23 @@ builder.Services.AddDbContext<LibraryContext>(options => options.UseSqlite(
 
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
+
+
+builder.Services.AddOpenApiDocument(config => {config.Title = "Library Management API";config.Version = "v1";});
+
 var app = builder.Build();
 
-using(var scope = app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
     db.Database.EnsureCreated();
     DBInitializer.Initialize(db);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseOpenApi();
+    app.UseSwaggerUi();
 }
 
 app.UseHttpsRedirection();
