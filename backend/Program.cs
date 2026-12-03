@@ -13,6 +13,15 @@ builder.Services.AddDbContext<LibraryContext>(options => options.UseSqlite(
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
+// CORS: permite que el frontend (React + Vite en el puerto 5173) llame a la API.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
 
 builder.Services.AddOpenApiDocument(config => {config.Title = "Library Management API";config.Version = "v1";});
 
@@ -32,6 +41,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthorization();
 
