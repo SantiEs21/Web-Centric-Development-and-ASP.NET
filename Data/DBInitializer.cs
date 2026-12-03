@@ -113,13 +113,13 @@ public static class DBInitializer
                 new UserCard
                 {
                     user_id = enzo.user_id,
-                    registration_date = DateTime.Today,
+                    registration_date = DateTime.UtcNow.Date,
                     status = "active"
                 },
                 new UserCard
                 {
                     user_id = santiago.user_id,
-                    registration_date = DateTime.Today,
+                    registration_date = DateTime.UtcNow.Date,
                     status = "active"
                 }
             );
@@ -136,16 +136,16 @@ public static class DBInitializer
                 {
                     user_id = enzo.user_id,
                     copy_id = copy1984.copy_id,
-                    loan_date = DateTime.Today.AddDays(-3),
-                    due_date = DateTime.Today.AddDays(11),
+                    loan_date = DateTime.UtcNow.Date.AddDays(-3),
+                    due_date = DateTime.UtcNow.Date.AddDays(11),
                     status = "active"
                 },
                 new Loan
                 {
                     user_id = santiago.user_id,
                     copy_id = copyHarryPotter.copy_id,
-                    loan_date = DateTime.Today.AddDays(-20),
-                    due_date = DateTime.Today.AddDays(-6),
+                    loan_date = DateTime.UtcNow.Date.AddDays(-20),
+                    due_date = DateTime.UtcNow.Date.AddDays(-6),
                     status = "overdue"
                 }
             );

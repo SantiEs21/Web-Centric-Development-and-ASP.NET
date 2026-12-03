@@ -314,9 +314,16 @@ namespace TodoApi.Controllers
                 fineAmount = overdueDays * DailyFine;
 
                 var existingFine = await cntxt.Fines
-                    .AnyAsync(f => f.loan_id == id);
+                    .FirstOrDefaultAsync(f => f.loan_id == id);
 
-                if (!existingFine)
+                if (existingFine != null)
+                {
+                    // Si ya habia una multa sin pagar, se actualiza al
+                    // importe real del retraso. Una multa ya pagada no se toca.
+                    if (!existingFine.paid)
+                        existingFine.amount = fineAmount;
+                }
+                else
                 {
                     var fine = new Fine
                     {

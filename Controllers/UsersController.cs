@@ -95,7 +95,15 @@ namespace TodoApi.Controllers
 
             cntxt.LibraryUsers.Add(user);
 
-            await cntxt.SaveChangesAsync();
+            try
+            {
+                await cntxt.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+                return Conflict("Email already registered.");
+            }
 
             return CreatedAtAction(
                 nameof(GetUserById),
@@ -129,7 +137,15 @@ namespace TodoApi.Controllers
             user.email = email;
             user.phone = dto.phone.Trim();
 
-            await cntxt.SaveChangesAsync();
+            try
+            {
+                await cntxt.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+                return Conflict("Email already registered.");
+            }
 
             return NoContent();
         }

@@ -79,7 +79,15 @@ public class CategoriesController : ControllerBase
         };
 
         cntxt.Categories.Add(category);
-        await cntxt.SaveChangesAsync();
+        try
+        {
+            await cntxt.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+            return Conflict("Category already exists.");
+        }
 
         return CreatedAtAction(
             nameof(GetCategoryById),
@@ -112,7 +120,15 @@ public class CategoriesController : ControllerBase
 
         category.name = name;
 
-        await cntxt.SaveChangesAsync();
+        try
+        {
+            await cntxt.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+            return Conflict("Category already exists.");
+        }
 
         return NoContent();
     }

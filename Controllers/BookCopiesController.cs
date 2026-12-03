@@ -81,7 +81,15 @@ namespace TodoApi.Controllers
 
             cntxt.BookCopies.Add(copy);
 
-            await cntxt.SaveChangesAsync();
+            try
+            {
+                await cntxt.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+                return Conflict("Barcode already exists.");
+            }
 
             return CreatedAtAction(
                 nameof(GetBookCopyById),
@@ -112,7 +120,15 @@ namespace TodoApi.Controllers
 
             copy.barcode = barcode;
 
-            await cntxt.SaveChangesAsync();
+            try
+            {
+                await cntxt.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
+                return Conflict("Barcode already exists.");
+            }
 
             return NoContent();
         }

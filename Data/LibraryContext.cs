@@ -40,6 +40,11 @@ public class LibraryContext:DbContext{
         modelBuilder.Entity<Book>().HasMany(b => b.Categories).WithMany(c => c.Books);
         //Fine value precision
         modelBuilder.Entity<Fine>().Property(f => f.amount).HasPrecision(10, 2);
+        //Unique values (la base de datos tambien impide duplicados)
+        modelBuilder.Entity<LibraryUser>().HasIndex(u => u.email).IsUnique();
+        modelBuilder.Entity<BookCopy>().HasIndex(c => c.barcode).IsUnique();
+        modelBuilder.Entity<Category>().Property(c => c.name).UseCollation("NOCASE");
+        modelBuilder.Entity<Category>().HasIndex(c => c.name).IsUnique();
         
     }
 }
