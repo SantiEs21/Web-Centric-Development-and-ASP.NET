@@ -20,7 +20,7 @@ git --version
 ```bash
 # 1. Clone the repository
 git clone <REPOSITORY-URL>
-cd Web-Centric-Development-and-ASP.NET
+cd Web-Centric-Development-and-ASP.NET/backend   # the API lives in backend/
 
 # 2. Restore local tools (CSharpier, optional) and NuGet packages
 dotnet tool restore
