@@ -92,13 +92,17 @@ public static class DBInitializer
                 {
                     name = "Enzo Tacla",
                     email = "enzo.westphal@groupe-esigelec.org",
-                    phone = "123456789"
+                    phone = "123456789",
+                    password = "enzo123",
+                    role = "Admin"
                 },
                 new LibraryUser
                 {
                     name = "Santiago Estrada",
                     email = "roberto.estrada@groupe-esigelec.org",
-                    phone = "987654321"
+                    phone = "987654321",
+                    password = "santi123",
+                    role = "Member",
                 }
             );
             context.SaveChanges();

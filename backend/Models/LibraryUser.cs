@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-
+using System.Text.Json.Serialization;
 namespace TodoApi.Models;
 
 public class LibraryUser
@@ -11,4 +11,8 @@ public class LibraryUser
     public string phone{get; set;} = "";
     public UserCard? Card{get; set;}
     public List<Loan> Loans{get; set;} = new();
+    
+    [JsonIgnore]
+    public string password {get; set;} = "";
+    public string role {get; set;} = "Member";
 }
