@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using TodoApi.Data;
 using TodoApi.Models;
 using TodoApi.DTOs;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace TodoApi.Controllers
 {
@@ -297,6 +300,26 @@ namespace TodoApi.Controllers
                     .Sum(f => f.amount),
 
                 fines
+            });
+        }
+
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login(LoginDto dto)
+        {
+            var email = dto.email.Trim().ToLowerInvariant();
+
+            var user = await cntxt.LibraryUsers.FirstOrDefaultAsync(u => u.email.ToLower() == email);
+
+            if(user == null || string.IsNullOrEmpty(user.password) || user.password != dto.password)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+
+            return Ok(new
+            {
+                user.user_id,
+                user.name,
+                user.role
             });
         }
     }
