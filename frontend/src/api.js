@@ -67,4 +67,6 @@ export const api = {
   // Fines
   getFines: () => request('/fines'),
   payFine: (fineId) => request(`/fines/${fineId}/pay`, { method: 'PATCH' }),
+
+  login: (email, password) => request('/users/login', {method: 'POST', body: {email, password}}),
 }

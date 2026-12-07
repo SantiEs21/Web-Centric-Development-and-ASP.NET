@@ -6,10 +6,10 @@ export default function Layout() {
   return (
     <>
       <header>
+        <h1>Library Management System</h1>
+
         <nav>
-          <NavLink to="/">Home</NavLink> | <NavLink to="/books">Books</NavLink> |{' '}
-          <NavLink to="/users">Users</NavLink> | <NavLink to="/loans">Loans</NavLink> |{' '}
-          <NavLink to="/fines">Fines</NavLink>
+          <NavLink to ="/">Catalog</NavLink>
         </nav>
       </header>
       <main>
