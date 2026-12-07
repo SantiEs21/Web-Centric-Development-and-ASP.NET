@@ -1,28 +1,37 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 import { useApi } from '../useApi.js'
+import ManageUsers from './admin/ManageUsers.jsx'
+import ManageLoans from './admin/ManageLoans.jsx'
+import ManageFines from './admin/ManageFines.jsx'
 
 export default function AdminPage({ user }) {
   const [section, setSection] = useState('books')
 
   return (
-    <section>
+    <section className="admin-page">
       <h2>Administration</h2>
       <p>Welcome, {user.name}!</p>
 
-      <nav>
-        <button onClick={() => setSection('books')}>Books</button>
-        <button onClick={() => setSection('copies')}>Copies</button>
-        <button onClick={() => setSection('users')}>Users</button>
-        <button onClick={() => setSection('loans')}>Loans</button>
-        <button onClick={() => setSection('fines')}>Fines</button>
+      <nav className="admin-tabs" aria-label="Administration sections">
+        {['books', 'copies', 'users', 'loans', 'fines'].map(tab => (
+          <button
+            key={tab}
+            type="button"
+            className={section === tab ? 'active' : ''}
+            aria-pressed={section === tab}
+            onClick={() => setSection(tab)}
+          >
+            {tab[0].toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
       </nav>
 
       {section === 'books' && <ManageBooks />}
       {section === 'copies' && <ManageCopies />}
-      {section === 'users' && <h3>Manage Users</h3>}
-      {section === 'loans' && <h3>Manage Loans</h3>}
-      {section === 'fines' && <h3>Manage Fines</h3>}
+      {section === 'users' && <ManageUsers />}
+      {section === 'loans' && <ManageLoans />}
+      {section === 'fines' && <ManageFines />}
     </section>
   )
 }
@@ -179,6 +188,7 @@ function ManageBooks() {
       {books?.length === 0 && <p>No books found.</p>}
 
       {books && books.length > 0 && (
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -210,6 +220,7 @@ function ManageBooks() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   )
@@ -303,6 +314,7 @@ function ManageCopies() {
       {copies?.length === 0 && <p>No copies found.</p>}
 
       {copies && copies.length > 0 && (
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
@@ -318,11 +330,12 @@ function ManageCopies() {
                 <td>{copy.copy_id}</td>
                 <td>{copy.book.title}</td>
                 <td>{copy.barcode}</td>
-                <td>{copy.status}</td>
+                <td><span className={`status ${copy.status}`}>{copy.status}</span></td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   )
