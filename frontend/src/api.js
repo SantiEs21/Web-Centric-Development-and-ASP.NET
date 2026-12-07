@@ -54,10 +54,12 @@ export const api = {
 
   // Users and cards
   getUsers: () => request('/users'),
+  getUser: (id) => request(`/users/${id}`),
+  getUserLoans: (id) => request(`/users/${id}/loans`),
+  getUserFines: (id) => request(`/users/${id}/fines`),
   createUser: (user) => request('/users', { method: 'POST', body: user }),
   createCard: (userId) => request('/usercards', { method: 'POST', body: { user_id: userId } }),
-  setCardStatus: (cardId, status) =>
-    request(`/usercards/${cardId}/status`, { method: 'PATCH', body: { status } }),
+  setCardStatus: (cardId, status) => request(`/usercards/${cardId}/status`, { method: 'PATCH', body: { status } }),
 
   // Loans
   getLoans: () => request('/loans'),

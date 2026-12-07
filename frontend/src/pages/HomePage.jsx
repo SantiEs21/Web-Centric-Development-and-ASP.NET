@@ -51,7 +51,7 @@ export default function HomePage({setUser}){
               <tr key={book.book_id}>
                 <td>{book.title}</td>
                 <td>{book.author.name}</td>
-                <td>{book.categories.map(c => c.name).join(',')}</td>
+                <td>{book.categories.map(c => c.name).join(', ')}</td>
                 <td>{book.available_copies} / {book.total_copies}</td>
               </tr>
             ))}
