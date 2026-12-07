@@ -32,7 +32,7 @@ export default function App(){
             path="/admin" 
             element={
               user?.role === 'Admin'
-              ? <AccountPage user={user}/> : <Navigate to="/" replace />
+              ? <AdminPage user={user}/> : <Navigate to="/" replace />
             }
           />
 

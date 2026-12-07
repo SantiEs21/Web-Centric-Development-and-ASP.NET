@@ -1,5 +1,3 @@
-// Every call to the backend goes through this file.
-// The base address comes from .env.development (VITE_API_URL).
 const BASE_URL = import.meta.env.VITE_API_URL
 
 async function request(path, { method = 'GET', body } = {}) {
@@ -31,8 +29,6 @@ function tryParseJson(text) {
   }
 }
 
-// The API answers errors either as plain text ("Email already registered.")
-// or, for validation errors, as an object with an "errors" list.
 function errorMessage(data, status) {
   if (typeof data === 'string' && data) return data
   if (data?.errors) return Object.values(data.errors).flat().join(' ')
@@ -44,6 +40,8 @@ export const api = {
   // Books
   getBooks: () => request('/books'),
   createBook: (book) => request('/books', { method: 'POST', body: book }),
+  updateBook: (id, book) => request(`/books/${id}`, { method: 'PUT', body: book }),
+  deleteBook: (id) => request(`/books/${id}`, { method: 'DELETE' }),
 
   // Authors
   getAuthors: () => request('/authors'),
@@ -70,5 +68,6 @@ export const api = {
   getFines: () => request('/fines'),
   payFine: (fineId) => request(`/fines/${fineId}/pay`, { method: 'PATCH' }),
 
-  login: (email, password) => request('/users/login', {method: 'POST', body: {email, password}}),
+  // Login
+  login: (email, password) => request('/users/login', { method: 'POST', body: { email, password } }),
 }
