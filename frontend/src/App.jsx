@@ -12,7 +12,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout user={user} setUser={setUser} />}>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomePage key={user?.user_id ?? "guest"} user={user} />} />
           <Route path="/account" element={
             user?.role === 'Member'
               ? <AccountPage key={user.user_id} user={user} />
