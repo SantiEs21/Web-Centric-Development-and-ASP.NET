@@ -27,8 +27,7 @@ namespace TodoApi.Controllers
                 book = new
                 {
                     c.Book.book_id,
-                    c.Book.title,
-                    c.Book.isbn
+                    c.Book.title
                 }
             }).ToListAsync();
 
@@ -46,8 +45,7 @@ namespace TodoApi.Controllers
                 book = new
                 {
                     c.Book.book_id,
-                    c.Book.title,
-                    c.Book.isbn
+                    c.Book.title
                 }
             }).FirstOrDefaultAsync();
 

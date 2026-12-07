@@ -26,7 +26,6 @@ public class BooksController : ControllerBase
             {
                 b.book_id,
                 b.title,
-                b.isbn,
                 b.publication_year,
                 author = new
                 {
@@ -58,7 +57,6 @@ public class BooksController : ControllerBase
             {
                 b.book_id,
                 b.title,
-                b.isbn,
                 b.publication_year,
                 author = new
                 {
@@ -100,7 +98,6 @@ public class BooksController : ControllerBase
         {
             author_id = dto.author_id,
             title = dto.title,
-            isbn = dto.isbn,
             publication_year = dto.publication_year
         };
 
@@ -133,7 +130,6 @@ public class BooksController : ControllerBase
 
         book.author_id = dto.author_id;
         book.title = dto.title;
-        book.isbn = dto.isbn;
         book.publication_year = dto.publication_year;
 
         await cntxt.SaveChangesAsync();
