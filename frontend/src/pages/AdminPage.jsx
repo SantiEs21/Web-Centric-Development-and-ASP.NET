@@ -19,7 +19,7 @@ export default function AdminPage({ user }) {
       </nav>
 
       {section === 'books' && <ManageBooks />}
-      {section === 'copies' && <h3>Manage Copies</h3>}
+      {section === 'copies' && <ManageCopies />}
       {section === 'users' && <h3>Manage Users</h3>}
       {section === 'loans' && <h3>Manage Loans</h3>}
       {section === 'fines' && <h3>Manage Fines</h3>}
@@ -206,6 +206,119 @@ function ManageBooks() {
                     Delete
                   </button>
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
+
+function ManageCopies() {
+  const { data: copies, loading, error, reload } = useApi(api.getCopies)
+  const { data: books, loading: booksLoading, error: booksError } =
+    useApi(api.getBooks)
+
+  const [bookId, setBookId] = useState('')
+  const [barcode, setBarcode] = useState('')
+  const [formError, setFormError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  async function handleCreateCopy(event) {
+    event.preventDefault()
+    setFormError('')
+    setSuccess('')
+    setSaving(true)
+
+    try {
+      await api.createCopy({
+        book_id: Number(bookId),
+        barcode: barcode.trim()
+      })
+
+      setBookId('')
+      setBarcode('')
+      setSuccess('Copy created successfully.')
+      await reload()
+    } catch (err) {
+      setFormError(err.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section>
+      <h3>Manage Copies</h3>
+      <h4>Add Copy</h4>
+
+      {booksLoading && <p>Loading books...</p>}
+      {booksError && <p role="alert">{booksError}</p>}
+      {books?.length === 0 && <p>Register a book first.</p>}
+
+      <form onSubmit={handleCreateCopy}>
+        <div>
+          <label htmlFor="copy-book">Book</label>
+          <select
+            id="copy-book"
+            value={bookId}
+            onChange={e => setBookId(e.target.value)}
+            disabled={saving || booksLoading || !books?.length}
+            required
+          >
+            <option value="">Select a book</option>
+            {books?.map(book => (
+              <option key={book.book_id} value={book.book_id}>
+                {book.title} — {book.author.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="copy-barcode">Barcode</label>
+          <input
+            id="copy-barcode"
+            value={barcode}
+            onChange={e => setBarcode(e.target.value)}
+            disabled={saving}
+            required
+          />
+        </div>
+
+        <button type="submit" disabled={saving || booksLoading || !bookId || !barcode.trim()}>
+          Add Copy
+        </button>
+      </form>
+
+      {formError && <p role="alert">{formError}</p>}
+      {success && <p role="status">{success}</p>}
+
+      <h4>Registered Copies</h4>
+      {loading && <p>Loading copies...</p>}
+      {error && <p role="alert">{error}</p>}
+      {copies?.length === 0 && <p>No copies found.</p>}
+
+      {copies && copies.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Book</th>
+              <th>Barcode</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copies.map(copy => (
+              <tr key={copy.copy_id}>
+                <td>{copy.copy_id}</td>
+                <td>{copy.book.title}</td>
+                <td>{copy.barcode}</td>
+                <td>{copy.status}</td>
               </tr>
             ))}
           </tbody>
