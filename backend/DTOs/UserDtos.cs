@@ -14,18 +14,6 @@ public class CreateUserDto
     public string phone {get; set;} = "";
 }
 
-public class UpdateUserDto
-{
-    [Required]
-    public string name {get; set;} = "";
-
-    [Required]
-    [EmailAddress]
-    public string email {get; set;} = "";
-
-    public string phone {get; set;} = "";
-}
-
 public class LoginDto
 {
     [Required]

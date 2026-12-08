@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Data;
-using TodoApi.Models;
 
 namespace TodoApi.Controllers
 {
@@ -37,78 +36,6 @@ namespace TodoApi.Controllers
                     {
                         f.Loan.User.user_id,
                         f.Loan.User.name
-                    },
-
-                    book = new
-                    {
-                        f.Loan.Copy.Book.book_id,
-                        f.Loan.Copy.Book.title
-                    }
-                })
-                .ToListAsync();
-
-            return Ok(fines);
-        }
-
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetFineById(int id)
-        {
-            var fine = await cntxt.Fines.AsNoTracking().Where(f => f.fine_id == id)
-                .Select(f => new
-                {
-                    f.fine_id,
-                    f.amount,
-                    f.paid,
-
-                    loan = new
-                    {
-                        f.Loan.loan_id,
-                        f.Loan.loan_date,
-                        f.Loan.due_date,
-                        f.Loan.return_date
-                    },
-
-                    user = new
-                    {
-                        f.Loan.User.user_id,
-                        f.Loan.User.name
-                    },
-
-                    book = new
-                    {
-                        f.Loan.Copy.Book.book_id,
-                        f.Loan.Copy.Book.title
-                    }
-                })
-                .FirstOrDefaultAsync();
-
-            if (fine == null)
-                return NotFound("Fine does not exist.");
-
-            return Ok(fine);
-        }
-
-        [HttpGet("unpaid")]
-        public async Task<IActionResult> GetUnpaidFines()
-        {
-            var fines = await cntxt.Fines.AsNoTracking().Where(f => !f.paid)
-                .Select(f => new
-                {
-                    f.fine_id,
-                    f.amount,
-                    f.paid,
-
-                    user = new
-                    {
-                        f.Loan.User.user_id,
-                        f.Loan.User.name
-                    },
-
-                    loan = new
-                    {
-                        f.Loan.loan_id,
-                        f.Loan.due_date,
-                        f.Loan.return_date
                     },
 
                     book = new

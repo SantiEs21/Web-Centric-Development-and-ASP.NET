@@ -50,7 +50,7 @@ export default function HomePage({ user }) {
   }
 
   return (
-    <section className="catalog-page">
+    <section>
       <h2>Welcome to your library</h2>
       <p className="intro">Explore the collection, discover books and check their availability.</p>
 

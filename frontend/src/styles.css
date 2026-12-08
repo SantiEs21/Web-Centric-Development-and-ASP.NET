@@ -24,8 +24,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-width { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 .top-strip { background: var(--ink); color: #fff; padding: 8px 0; font-size: .82rem; letter-spacing: .03em; }
 .header-inner { display: flex; align-items: center; gap: 30px; min-height: 78px; padding-block: 14px; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-family: Georgia, serif; font-size: 1.85rem; letter-spacing: .04em; font-weight: 600; }
-.brand-mark { background: var(--blue); color: #fff; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 1.35rem; padding: 0 10px; transform: rotate(-5deg); }
+.brand { color: var(--ink); text-decoration: none; font-family: Georgia, serif; font-size: 1.85rem; letter-spacing: .04em; font-weight: 600; }
 .site-nav, .header-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .site-nav a { color: var(--ink); text-decoration: none; padding-block: 5px; }
 .site-nav a.active { color: var(--blue-dark); border-bottom: 2px solid var(--blue); }
@@ -48,7 +47,7 @@ input, select { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid 
 button { border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: 5px; padding: 8px 15px; cursor: pointer; font-size: .9rem; font-weight: 600; }
 button:hover:not(:disabled) { background: var(--blue-dark); border-color: var(--blue-dark); }
 button:disabled { opacity: .55; cursor: not-allowed; }
-button.secondary, button[type="button"].secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+button.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
 button.secondary:hover:not(:disabled) { background: var(--soft); }
 form { display: grid; gap: 14px; align-items: end; }
 form button { justify-self: start; }
@@ -83,6 +82,11 @@ td button { padding: 5px 9px; margin: 2px 5px 2px 0; font-size: .8rem; white-spa
 .dialog-heading button { padding: 0 10px; font-size: 1.4rem; }
 .login-dialog form { margin-top: 20px; }
 .login-dialog form button { width: 100%; }
+.category-options { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px; }
+.category-options legend { font-size: .9rem; font-weight: 600; }
+.category-list { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.category-list label { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 400; }
+.category-list input { width: auto; margin: 0; accent-color: var(--blue); }
 @media (max-width: 680px) {
   .site-width { width: calc(100% - 24px); }
   .header-inner { gap: 12px; }

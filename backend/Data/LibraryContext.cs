@@ -24,7 +24,7 @@ public class LibraryContext:DbContext{
         modelBuilder.Entity<Category>().ToTable("Category");
         modelBuilder.Entity<Fine>().ToTable("Fine");
 
-        //Book->BookCopy
+        //Author->Book
         modelBuilder.Entity<Book>().HasOne(b => b.Author).WithMany(a => a.Books).HasForeignKey(b => b.author_id).OnDelete(DeleteBehavior.Restrict);
         //User->Card
         modelBuilder.Entity<LibraryUser>().HasOne(u => u.Card).WithOne(c => c.User).HasForeignKey<UserCard>(c => c.user_id);

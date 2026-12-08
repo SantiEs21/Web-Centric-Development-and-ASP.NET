@@ -45,6 +45,11 @@ export const api = {
 
   // Authors
   getAuthors: () => request('/authors'),
+  createAuthor: (author) => request('/authors', { method: 'POST', body: author }),
+
+  // Categories
+  getCategories: () => request('/categories'),
+  createCategory: (category) => request('/categories', { method: 'POST', body: category }),
 
   // Copies
   getCopies: () => request('/bookcopies'),

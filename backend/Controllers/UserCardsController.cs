@@ -17,28 +17,6 @@ namespace TodoApi.Controllers
             cntxt = context;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetUserCards()
-        {
-            var cards = await cntxt.UserCards.AsNoTracking()
-                .Select(c => new
-                {
-                    c.card_id,
-                    c.registration_date,
-                    c.status,
-
-                    user = new
-                    {
-                        c.User.user_id,
-                        c.User.name,
-                        c.User.email
-                    }
-                })
-                .ToListAsync();
-
-            return Ok(cards);
-        }
-
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserCardById(int id)
         {

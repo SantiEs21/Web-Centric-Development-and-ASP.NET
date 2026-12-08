@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 import { useApi } from '../useApi.js'
+import ManageAuthors from './admin/ManageAuthors.jsx'
+import ManageCategories from './admin/ManageCategories.jsx'
 import ManageUsers from './admin/ManageUsers.jsx'
 import ManageLoans from './admin/ManageLoans.jsx'
 import ManageFines from './admin/ManageFines.jsx'
@@ -14,7 +16,7 @@ export default function AdminPage({ user }) {
       <p>Welcome, {user.name}!</p>
 
       <nav className="admin-tabs" aria-label="Administration sections">
-        {['books', 'copies', 'users', 'loans', 'fines'].map(tab => (
+        {['books', 'authors', 'categories', 'copies', 'users', 'loans', 'fines'].map(tab => (
           <button
             key={tab}
             type="button"
@@ -28,6 +30,8 @@ export default function AdminPage({ user }) {
       </nav>
 
       {section === 'books' && <ManageBooks />}
+      {section === 'authors' && <ManageAuthors />}
+      {section === 'categories' && <ManageCategories />}
       {section === 'copies' && <ManageCopies />}
       {section === 'users' && <ManageUsers />}
       {section === 'loans' && <ManageLoans />}
@@ -38,11 +42,14 @@ export default function AdminPage({ user }) {
 
 function ManageBooks() {
   const { data: books, loading, error, reload } = useApi(api.getBooks)
-  const { data: authors, error: authorsError } = useApi(api.getAuthors)
+  const { data: authors, loading: authorsLoading, error: authorsError } = useApi(api.getAuthors)
+  const { data: categories, loading: categoriesLoading, error: categoriesError } = useApi(api.getCategories)
+  const optionsReady = !authorsLoading && !categoriesLoading && !authorsError && !categoriesError && authors && categories
 
   const [title, setTitle] = useState('')
   const [authorId, setAuthorId] = useState('')
   const [year, setYear] = useState('')
+  const [categoryIds, setCategoryIds] = useState([])
   const [editingId, setEditingId] = useState(null)
   const [formError, setFormError] = useState('')
   const [success, setSuccess] = useState('')
@@ -53,6 +60,7 @@ function ManageBooks() {
     setTitle('')
     setAuthorId('')
     setYear('')
+    setCategoryIds([])
   }
 
   function handleEditBook(book) {
@@ -60,6 +68,7 @@ function ManageBooks() {
     setTitle(book.title)
     setAuthorId(String(book.author.author_id))
     setYear(String(book.publication_year))
+    setCategoryIds(book.categories.map(category => category.category_id))
     setFormError('')
     setSuccess('')
   }
@@ -70,8 +79,13 @@ function ManageBooks() {
     setSuccess('')
   }
 
+  function toggleCategory(id) {
+    setCategoryIds(ids => ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id])
+  }
+
   async function handleSaveBook(event) {
     event.preventDefault()
+    if (!optionsReady || saving) return
     setFormError('')
     setSuccess('')
     setSaving(true)
@@ -79,7 +93,8 @@ function ManageBooks() {
     const book = {
       title: title.trim(),
       author_id: Number(authorId),
-      publication_year: Number(year)
+      publication_year: Number(year),
+      category_ids: categoryIds
     }
 
     try {
@@ -122,6 +137,10 @@ function ManageBooks() {
   return (
     <section>
       <h3>Manage Books</h3>
+      <p className="muted">Register new authors and categories in their respective tabs, then select them here.</p>
+      {(authorsLoading || categoriesLoading) && <p>Loading authors and categories...</p>}
+      {authorsError && <p role="alert">{authorsError}</p>}
+      {categoriesError && <p role="alert">{categoriesError}</p>}
       <h4>{editingId === null ? 'Add Book' : 'Edit Book'}</h4>
 
       <form onSubmit={handleSaveBook}>
@@ -142,7 +161,7 @@ function ManageBooks() {
             id="book-author"
             value={authorId}
             onChange={e => setAuthorId(e.target.value)}
-            disabled={saving}
+            disabled={saving || !optionsReady}
             required
           >
             <option value="">Select an author</option>
@@ -168,7 +187,21 @@ function ManageBooks() {
           />
         </div>
 
-        <button type="submit" disabled={saving || !title.trim()}>
+        <fieldset className="category-options" disabled={saving || !optionsReady}>
+          <legend>Categories</legend>
+          <div className="category-list">
+            {categories?.map(category => (
+              <label key={category.category_id}>
+                <input type="checkbox" checked={categoryIds.includes(category.category_id)}
+                  onChange={() => toggleCategory(category.category_id)} />
+                {category.name}
+              </label>
+            ))}
+            {categories?.length === 0 && <span className="muted">No categories registered yet.</span>}
+          </div>
+        </fieldset>
+
+        <button type="submit" disabled={saving || !optionsReady || !title.trim() || !authorId}>
           {editingId === null ? 'Add Book' : 'Save Changes'}
         </button>
         {editingId !== null && (
@@ -178,7 +211,6 @@ function ManageBooks() {
         )}
       </form>
 
-      {authorsError && <p>{authorsError}</p>}
       {formError && <p role="alert">{formError}</p>}
       {success && <p role="status">{success}</p>}
 
@@ -196,6 +228,7 @@ function ManageBooks() {
               <th>Title</th>
               <th>Author</th>
               <th>Year</th>
+              <th>Categories</th>
               <th>Copies</th>
               <th>Actions</th>
             </tr>
@@ -207,6 +240,7 @@ function ManageBooks() {
                 <td>{book.title}</td>
                 <td>{book.author.name}</td>
                 <td>{book.publication_year}</td>
+                <td>{book.categories.map(category => category.name).join(', ') || '—'}</td>
                 <td>{book.total_copies}</td>
                 <td>
                   <button type="button" onClick={() => handleEditBook(book)} disabled={saving}>

@@ -45,14 +45,13 @@ export default function Layout({ user, setUser }) {
 
   return (
     <>
-      <header className="site-header">
+      <header>
         <div className="top-strip">
           <div className="site-width">Library Management System</div>
         </div>
         <div className="site-width header-inner">
           <NavLink to="/" className="brand" aria-label="Library home">
-            <span className="brand-mark" aria-hidden="true">L</span>
-            <span>LIBRARY</span>
+            LIBRARY
           </NavLink>
           <nav className="site-nav" aria-label="Main navigation">
             <NavLink to="/" end>Catalog</NavLink>
