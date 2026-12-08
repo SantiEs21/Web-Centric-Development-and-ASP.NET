@@ -26,7 +26,6 @@ public class BooksController : ControllerBase
             {
                 b.book_id,
                 b.title,
-                b.isbn,
                 b.publication_year,
                 author = new
                 {
@@ -58,7 +57,6 @@ public class BooksController : ControllerBase
             {
                 b.book_id,
                 b.title,
-                b.isbn,
                 b.publication_year,
                 author = new
                 {
@@ -86,7 +84,7 @@ public class BooksController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateBook(CreateBookDto dto)
+    public async Task<IActionResult> CreateBook(BookDto dto)
     {
         var authorExists = await cntxt.Authors
             .AnyAsync(a => a.author_id == dto.author_id);
@@ -96,12 +94,18 @@ public class BooksController : ControllerBase
             return BadRequest("Author does not exist.");
         }
 
+        var categories = await FindCategories(dto.category_ids ?? new List<int>());
+        if (categories == null)
+        {
+            return BadRequest("One or more categories do not exist.");
+        }
+
         var book = new Book
         {
             author_id = dto.author_id,
-            title = dto.title,
-            isbn = dto.isbn,
-            publication_year = dto.publication_year
+            title = dto.title.Trim(),
+            publication_year = dto.publication_year,
+            Categories = categories
         };
 
         cntxt.Books.Add(book);
@@ -115,9 +119,10 @@ public class BooksController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateBook(int id, UpdateBookDto dto)
+    public async Task<IActionResult> UpdateBook(int id, BookDto dto)
     {
-        var book = await cntxt.Books.FirstOrDefaultAsync(b => b.book_id == id);
+        var book = await cntxt.Books.Include(b => b.Categories)
+            .FirstOrDefaultAsync(b => b.book_id == id);
 
         if (book == null)
         {
@@ -131,9 +136,21 @@ public class BooksController : ControllerBase
             return BadRequest("Author does not exist.");
         }
 
+        // Validate every category before changing the tracked book.
+        if (dto.category_ids != null)
+        {
+            var categories = await FindCategories(dto.category_ids);
+            if (categories == null)
+            {
+                return BadRequest("One or more categories do not exist.");
+            }
+
+            book.Categories.Clear();
+            book.Categories.AddRange(categories);
+        }
+
         book.author_id = dto.author_id;
-        book.title = dto.title;
-        book.isbn = dto.isbn;
+        book.title = dto.title.Trim();
         book.publication_year = dto.publication_year;
 
         await cntxt.SaveChangesAsync();
@@ -164,109 +181,15 @@ public class BooksController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id}/categories")]
-    public async Task<IActionResult> GetBookCategories(int id)
+    private async Task<List<Category>?> FindCategories(List<int> categoryIds)
     {
-        var book = await cntxt.Books
-            .AsNoTracking()
-            .Where(b => b.book_id == id)
-            .Select(b => new
-            {
-                b.book_id,
-                b.title,
-                categories = b.Categories.Select(c => new
-                {
-                    c.category_id,
-                    c.name
-                }).ToList()
-            })
-            .FirstOrDefaultAsync();
+        var ids = categoryIds.Distinct().ToList();
+        if (ids.Count == 0) return new List<Category>();
 
-        if (book == null)
-        {
-            return NotFound("Book does not exist.");
-        }
+        var categories = await cntxt.Categories
+            .Where(c => ids.Contains(c.category_id))
+            .ToListAsync();
 
-        return Ok(book);
-    }
-
-    [HttpPost("{id}/categories/{categoryId}")]
-    public async Task<IActionResult> AddCategoryToBook(int id, int categoryId)
-    {
-        var book = await cntxt.Books.Include(b => b.Categories).FirstOrDefaultAsync(b => b.book_id == id);
-
-        if (book == null)
-        {
-            return NotFound("Book does not exist.");
-        }
-
-        var category = await cntxt.Categories.FirstOrDefaultAsync(c => c.category_id == categoryId);
-
-        if (category == null)
-        {
-            return NotFound("Category does not exist.");
-        }
-
-        if (book.Categories.Any(c => c.category_id == categoryId))
-        {
-            return Conflict("Book already belongs to this category.");
-        }
-
-        book.Categories.Add(category);
-
-        await cntxt.SaveChangesAsync();
-
-        return NoContent();
-    }
-
-    [HttpDelete("{id}/categories/{categoryId}")]
-    public async Task<IActionResult> RemoveCategoryFromBook(int id, int categoryId)
-    {
-        var book = await cntxt.Books.Include(b => b.Categories).FirstOrDefaultAsync(b => b.book_id == id);
-
-        if (book == null)
-        {
-            return NotFound("Book does not exist.");
-        }
-
-        var category = book.Categories.FirstOrDefault(c => c.category_id == categoryId);
-
-        if (category == null)
-        {
-            return NotFound("Category is not associated with this book.");
-        }
-
-        book.Categories.Remove(category);
-
-        await cntxt.SaveChangesAsync();
-
-        return NoContent();
-    }
-    [HttpGet("{id}/copies")]
-    public async Task<IActionResult> GetBookCopies(int id)
-    {
-        var book = await cntxt.Books.AsNoTracking()
-            .Where(b => b.book_id == id)
-            .Select(b => new
-            {
-                b.book_id,
-                b.title,
-                total_copies = b.Copies.Count,
-                available_copies = b.Copies.Count(
-                    c => c.status == "available"
-                ),
-                copies = b.Copies.Select(c => new
-                {
-                    c.copy_id,
-                    c.barcode,
-                    c.status
-                }).ToList()
-            })
-            .FirstOrDefaultAsync();
-
-        if (book == null)
-            return NotFound("Book does not exist.");
-
-        return Ok(book);
+        return categories.Count == ids.Count ? categories : null;
     }
 }

@@ -14,14 +14,10 @@ public class CreateUserDto
     public string phone {get; set;} = "";
 }
 
-public class UpdateUserDto
+public class LoginDto
 {
     [Required]
-    public string name {get; set;} = "";
-
+    public string email {get;set;} = "";
     [Required]
-    [EmailAddress]
-    public string email {get; set;} = "";
-
-    public string phone {get; set;} = "";
+    public string password {get;set;} = "";
 }

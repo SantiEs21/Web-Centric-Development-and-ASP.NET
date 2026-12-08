@@ -27,8 +27,7 @@ namespace TodoApi.Controllers
                 book = new
                 {
                     c.Book.book_id,
-                    c.Book.title,
-                    c.Book.isbn
+                    c.Book.title
                 }
             }).ToListAsync();
 
@@ -46,13 +45,12 @@ namespace TodoApi.Controllers
                 book = new
                 {
                     c.Book.book_id,
-                    c.Book.title,
-                    c.Book.isbn
+                    c.Book.title
                 }
             }).FirstOrDefaultAsync();
 
             if (copy == null)
-                return NotFound("Book copy doesnt exit");
+                return NotFound("Book copy does not exist.");
 
             return Ok(copy);
         }
@@ -102,55 +100,6 @@ namespace TodoApi.Controllers
                     copy.status
                 }
             );
-        }
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateBookCopy(int id, UpdateBookCopyDto dto)
-        {
-            var copy = await cntxt.BookCopies.FirstOrDefaultAsync(c => c.copy_id == id);
-
-            if (copy == null)
-                return NotFound("Book copy does not exist.");
-
-            var barcode = dto.barcode.Trim();
-
-            var barcodeExists = await cntxt.BookCopies.AnyAsync(c => c.barcode == barcode && c.copy_id != id);
-
-            if (barcodeExists)
-                return Conflict("Barcode already exists.");
-
-            copy.barcode = barcode;
-
-            try
-            {
-                await cntxt.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
-                return Conflict("Barcode already exists.");
-            }
-
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteBookCopy(int id)
-        {
-            var copy = await cntxt.BookCopies.FirstOrDefaultAsync(c => c.copy_id == id);
-
-            if (copy == null)
-                return NotFound("Book copy does not exist.");
-
-            var hasLoans = await cntxt.Loans.AnyAsync(l => l.copy_id == id);
-
-            if (hasLoans)
-                return Conflict("Cannot delete a book copy with loan history.");
-
-            cntxt.BookCopies.Remove(copy);
-
-            await cntxt.SaveChangesAsync();
-
-            return NoContent();
         }
     }
 }

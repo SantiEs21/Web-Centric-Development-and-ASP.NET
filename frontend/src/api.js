@@ -1,5 +1,3 @@
-// Every call to the backend goes through this file.
-// The base address comes from .env.development (VITE_API_URL).
 const BASE_URL = import.meta.env.VITE_API_URL
 
 async function request(path, { method = 'GET', body } = {}) {
@@ -31,8 +29,6 @@ function tryParseJson(text) {
   }
 }
 
-// The API answers errors either as plain text ("Email already registered.")
-// or, for validation errors, as an object with an "errors" list.
 function errorMessage(data, status) {
   if (typeof data === 'string' && data) return data
   if (data?.errors) return Object.values(data.errors).flat().join(' ')
@@ -44,9 +40,16 @@ export const api = {
   // Books
   getBooks: () => request('/books'),
   createBook: (book) => request('/books', { method: 'POST', body: book }),
+  updateBook: (id, book) => request(`/books/${id}`, { method: 'PUT', body: book }),
+  deleteBook: (id) => request(`/books/${id}`, { method: 'DELETE' }),
 
   // Authors
   getAuthors: () => request('/authors'),
+  createAuthor: (author) => request('/authors', { method: 'POST', body: author }),
+
+  // Categories
+  getCategories: () => request('/categories'),
+  createCategory: (category) => request('/categories', { method: 'POST', body: category }),
 
   // Copies
   getCopies: () => request('/bookcopies'),
@@ -54,10 +57,12 @@ export const api = {
 
   // Users and cards
   getUsers: () => request('/users'),
+  getUser: (id) => request(`/users/${id}`),
+  getUserLoans: (id) => request(`/users/${id}/loans`),
+  getUserFines: (id) => request(`/users/${id}/fines`),
   createUser: (user) => request('/users', { method: 'POST', body: user }),
   createCard: (userId) => request('/usercards', { method: 'POST', body: { user_id: userId } }),
-  setCardStatus: (cardId, status) =>
-    request(`/usercards/${cardId}/status`, { method: 'PATCH', body: { status } }),
+  setCardStatus: (cardId, status) => request(`/usercards/${cardId}/status`, { method: 'PATCH', body: { status } }),
 
   // Loans
   getLoans: () => request('/loans'),
@@ -67,4 +72,7 @@ export const api = {
   // Fines
   getFines: () => request('/fines'),
   payFine: (fineId) => request(`/fines/${fineId}/pay`, { method: 'PATCH' }),
+
+  // Login
+  login: (email, password) => request('/users/login', { method: 'POST', body: { email, password } }),
 }

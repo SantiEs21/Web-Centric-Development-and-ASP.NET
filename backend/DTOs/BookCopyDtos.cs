@@ -10,9 +10,3 @@ public class CreateBookCopyDto
     [Required]
     public string barcode {get; set;} = "";
 }
-
-public class UpdateBookCopyDto
-{
-    [Required]
-    public string barcode { get; set; } = "";
-}

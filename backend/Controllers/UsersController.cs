@@ -118,90 +118,6 @@ namespace TodoApi.Controllers
             );
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
-        {
-            var user = await cntxt.LibraryUsers.FirstOrDefaultAsync(u => u.user_id == id);
-
-            if (user == null)
-                return NotFound("User does not exist.");
-
-            var email = dto.email.Trim().ToLowerInvariant();
-
-            var emailExists = await cntxt.LibraryUsers.AnyAsync(u => u.email.ToLower() == email && u.user_id != id);
-
-            if (emailExists)
-                return Conflict("Email already registered.");
-
-            user.name = dto.name.Trim();
-            user.email = email;
-            user.phone = dto.phone.Trim();
-
-            try
-            {
-                await cntxt.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                // Otra peticion guardo el mismo valor a la vez: lo frena el indice unico.
-                return Conflict("Email already registered.");
-            }
-
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
-        {
-            var user = await cntxt.LibraryUsers.FirstOrDefaultAsync(u => u.user_id == id);
-
-            if (user == null)
-                return NotFound("User does not exist.");
-
-            var hasLoans = await cntxt.Loans.AnyAsync(l => l.user_id == id);
-
-            if (hasLoans)
-                return Conflict("Cannot delete a user with loan history.");
-
-            var hasCard = await cntxt.UserCards.AnyAsync(c => c.user_id == id);
-
-            if (hasCard)
-                return Conflict("Cannot delete a user with a registered card.");
-
-            cntxt.LibraryUsers.Remove(user);
-
-            await cntxt.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        [HttpGet("{id}/card")]
-        public async Task<IActionResult> GetUserCard(int id)
-        {
-            var user = await cntxt.LibraryUsers.AsNoTracking().Where(u => u.user_id == id)
-                .Select(u => new
-                {
-                    u.user_id,
-                    u.name,
-
-                    card = u.Card == null ? null : new
-                    {
-                        u.Card.card_id,
-                        u.Card.registration_date,
-                        u.Card.status
-                    }
-                })
-                .FirstOrDefaultAsync();
-
-            if (user == null)
-                return NotFound("User does not exist.");
-
-            if (user.card == null)
-                return NotFound("User does not have a registered card.");
-
-            return Ok(user);
-        }
-
         [HttpGet("{id:int}/loans")]
         public async Task<IActionResult> GetUserLoans(int id)
         {
@@ -297,6 +213,26 @@ namespace TodoApi.Controllers
                     .Sum(f => f.amount),
 
                 fines
+            });
+        }
+
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login(LoginDto dto)
+        {
+            var email = dto.email.Trim().ToLowerInvariant();
+
+            var user = await cntxt.LibraryUsers.FirstOrDefaultAsync(u => u.email.ToLower() == email);
+
+            if(user == null || string.IsNullOrEmpty(user.password) || user.password != dto.password)
+            {
+                return Unauthorized("Invalid credentials");
+            }
+
+            return Ok(new
+            {
+                user.user_id,
+                user.name,
+                user.role
             });
         }
     }
