@@ -15,18 +15,19 @@ public static class DBInitializer
         var book1984 = new Book
         {
             title = "1984", publication_year = 1949, Author = orwell,
-            Categories = new List<Category> { dystopia }
+            Category = dystopia
         };
         var bookHarryPotter = new Book
         {
             title = "Harry Potter and the Philosopher's Stone", publication_year = 1997,
-            Author = rowling, Categories = new List<Category> { fantasy }
+            Author = rowling, Category = fantasy
         };
 
         var copy1984 = new BookCopy { Book = book1984, barcode = "COPY-1984-001", status = "borrowed" };
         var availableCopy = new BookCopy { Book = book1984, barcode = "COPY-1984-002", status = "available" };
         var copyHarryPotter = new BookCopy { Book = bookHarryPotter, barcode = "COPY-HP-001", status = "borrowed" };
 
+        // Demonstration accounts only. This is not production authentication.
         var enzo = new LibraryUser
         {
             name = "Enzo Tacla", email = "enzo.westphal@groupe-esigelec.org",
@@ -51,6 +52,7 @@ public static class DBInitializer
         };
         var fine = new Fine { Loan = overdueLoan, amount = 5.00m, paid = false };
 
+        // EF Core follows navigation properties and assigns foreign keys automatically.
         context.AddRange(orwell, rowling, dystopia, fantasy, book1984, bookHarryPotter,
             copy1984, availableCopy, copyHarryPotter, enzo, santiago, enzoCard,
             santiagoCard, activeLoan, overdueLoan, fine);

@@ -32,11 +32,11 @@ public class BooksController : ControllerBase
                     b.Author.author_id,
                     b.Author.name
                 },
-                categories = b.Categories.Select(c => new
+                category = new
                 {
-                    c.category_id,
-                    c.name
-                }).ToList(),
+                    b.Category.category_id,
+                    b.Category.name
+                },
                 total_copies = b.Copies.Count,
                 available_copies = b.Copies.Count(
                     c => c.status == "available"
@@ -63,11 +63,11 @@ public class BooksController : ControllerBase
                     b.Author.author_id,
                     b.Author.name
                 },
-                categories = b.Categories.Select(c => new
+                category = new
                 {
-                    c.category_id,
-                    c.name
-                }).ToList(),
+                    b.Category.category_id,
+                    b.Category.name
+                },
                 total_copies = b.Copies.Count,
                 available_copies = b.Copies.Count(
                     c => c.status == "available"
@@ -94,10 +94,10 @@ public class BooksController : ControllerBase
             return BadRequest("Author does not exist.");
         }
 
-        var categories = await FindCategories(dto.category_ids ?? new List<int>());
-        if (categories == null)
+        var categoryExists = await cntxt.Categories.AnyAsync(c => c.category_id == dto.category_id);
+        if (!categoryExists)
         {
-            return BadRequest("One or more categories do not exist.");
+            return BadRequest("Category does not exist.");
         }
 
         var book = new Book
@@ -105,7 +105,7 @@ public class BooksController : ControllerBase
             author_id = dto.author_id,
             title = dto.title.Trim(),
             publication_year = dto.publication_year,
-            Categories = categories
+            category_id = dto.category_id
         };
 
         cntxt.Books.Add(book);
@@ -121,7 +121,7 @@ public class BooksController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateBook(int id, BookDto dto)
     {
-        var book = await cntxt.Books.Include(b => b.Categories)
+        var book = await cntxt.Books
             .FirstOrDefaultAsync(b => b.book_id == id);
 
         if (book == null)
@@ -136,19 +136,13 @@ public class BooksController : ControllerBase
             return BadRequest("Author does not exist.");
         }
 
-        // Validate every category before changing the tracked book.
-        if (dto.category_ids != null)
+        var categoryExists = await cntxt.Categories.AnyAsync(c => c.category_id == dto.category_id);
+        if (!categoryExists)
         {
-            var categories = await FindCategories(dto.category_ids);
-            if (categories == null)
-            {
-                return BadRequest("One or more categories do not exist.");
-            }
-
-            book.Categories.Clear();
-            book.Categories.AddRange(categories);
+            return BadRequest("Category does not exist.");
         }
 
+        book.category_id = dto.category_id;
         book.author_id = dto.author_id;
         book.title = dto.title.Trim();
         book.publication_year = dto.publication_year;
@@ -181,15 +175,4 @@ public class BooksController : ControllerBase
         return NoContent();
     }
 
-    private async Task<List<Category>?> FindCategories(List<int> categoryIds)
-    {
-        var ids = categoryIds.Distinct().ToList();
-        if (ids.Count == 0) return new List<Category>();
-
-        var categories = await cntxt.Categories
-            .Where(c => ids.Contains(c.category_id))
-            .ToListAsync();
-
-        return categories.Count == ids.Count ? categories : null;
-    }
 }

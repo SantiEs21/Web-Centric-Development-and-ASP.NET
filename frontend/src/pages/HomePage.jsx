@@ -12,7 +12,7 @@ export default function HomePage({ user }) {
 
   const query = search.trim().toLowerCase()
   const filteredBooks = (books ?? []).filter(book =>
-    [book.title, book.author.name, ...book.categories.map(c => c.name)]
+    [book.title, book.author.name, book.category.name]
       .some(value => value.toLowerCase().includes(query))
   )
 
@@ -79,7 +79,7 @@ export default function HomePage({ user }) {
                 <tr key={book.book_id}>
                   <td className="book-title">{book.title}</td>
                   <td>{book.author.name}</td>
-                  <td>{book.categories.map(c => c.name).join(', ') || '—'}</td>
+                  <td>{book.category.name}</td>
                   <td><span className={`status ${book.available_copies > 0 ? 'available' : 'unavailable'}`}>{book.available_copies} / {book.total_copies}</span></td>
                   <td>
                     {book.available_copies <= 0 ? (

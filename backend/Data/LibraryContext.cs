@@ -36,8 +36,8 @@ public class LibraryContext:DbContext{
         modelBuilder.Entity<BookCopy>().HasMany(c => c.Loans).WithOne(l => l.Copy).HasForeignKey(l => l.copy_id).OnDelete(DeleteBehavior.Restrict);
         //Loan->Fine
         modelBuilder.Entity<Loan>().HasMany(l => l.Fines).WithOne(f => f.Loan).HasForeignKey(f => f.loan_id).OnDelete(DeleteBehavior.Restrict);
-        //Book<->Category
-        modelBuilder.Entity<Book>().HasMany(b => b.Categories).WithMany(c => c.Books);
+        //Category->Book
+        modelBuilder.Entity<Book>().HasOne(b => b.Category).WithMany(c => c.Books).HasForeignKey(b => b.category_id).OnDelete(DeleteBehavior.Restrict);
         //Fine value precision
         modelBuilder.Entity<Fine>().Property(f => f.amount).HasPrecision(10, 2);
         //Unique values (la base de datos tambien impide duplicados)

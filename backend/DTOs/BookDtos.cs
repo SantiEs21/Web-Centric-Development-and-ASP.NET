@@ -13,6 +13,6 @@ public class BookDto
     [Range(1, 9999)]
     public int publication_year { get; set; }
 
-    // On update: null preserves existing categories; [] removes all associations.
-    public List<int>? category_ids { get; set; }
+    [Range(1, int.MaxValue)]
+    public int category_id { get; set; }
 }

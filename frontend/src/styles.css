@@ -82,11 +82,6 @@ td button { padding: 5px 9px; margin: 2px 5px 2px 0; font-size: .8rem; white-spa
 .dialog-heading button { padding: 0 10px; font-size: 1.4rem; }
 .login-dialog form { margin-top: 20px; }
 .login-dialog form button { width: 100%; }
-.category-options { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 10px 12px; }
-.category-options legend { font-size: .9rem; font-weight: 600; }
-.category-list { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.category-list label { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 400; }
-.category-list input { width: auto; margin: 0; accent-color: var(--blue); }
 @media (max-width: 680px) {
   .site-width { width: calc(100% - 24px); }
   .header-inner { gap: 12px; }

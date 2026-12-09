@@ -49,7 +49,7 @@ function ManageBooks() {
   const [title, setTitle] = useState('')
   const [authorId, setAuthorId] = useState('')
   const [year, setYear] = useState('')
-  const [categoryIds, setCategoryIds] = useState([])
+  const [categoryId, setCategoryId] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [formError, setFormError] = useState('')
   const [success, setSuccess] = useState('')
@@ -60,7 +60,7 @@ function ManageBooks() {
     setTitle('')
     setAuthorId('')
     setYear('')
-    setCategoryIds([])
+    setCategoryId('')
   }
 
   function handleEditBook(book) {
@@ -68,7 +68,7 @@ function ManageBooks() {
     setTitle(book.title)
     setAuthorId(String(book.author.author_id))
     setYear(String(book.publication_year))
-    setCategoryIds(book.categories.map(category => category.category_id))
+    setCategoryId(String(book.category.category_id))
     setFormError('')
     setSuccess('')
   }
@@ -79,13 +79,9 @@ function ManageBooks() {
     setSuccess('')
   }
 
-  function toggleCategory(id) {
-    setCategoryIds(ids => ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id])
-  }
-
   async function handleSaveBook(event) {
     event.preventDefault()
-    if (!optionsReady || saving) return
+    if (!optionsReady || saving || !categoryId) return
     setFormError('')
     setSuccess('')
     setSaving(true)
@@ -94,7 +90,7 @@ function ManageBooks() {
       title: title.trim(),
       author_id: Number(authorId),
       publication_year: Number(year),
-      category_ids: categoryIds
+      category_id: Number(categoryId)
     }
 
     try {
@@ -187,21 +183,25 @@ function ManageBooks() {
           />
         </div>
 
-        <fieldset className="category-options" disabled={saving || !optionsReady}>
-          <legend>Categories</legend>
-          <div className="category-list">
+        <div>
+          <label htmlFor="book-category">Category</label>
+          <select
+            id="book-category"
+            value={categoryId}
+            onChange={e => setCategoryId(e.target.value)}
+            disabled={saving || !optionsReady}
+            required
+          >
+            <option value="">Select a category</option>
             {categories?.map(category => (
-              <label key={category.category_id}>
-                <input type="checkbox" checked={categoryIds.includes(category.category_id)}
-                  onChange={() => toggleCategory(category.category_id)} />
+              <option key={category.category_id} value={category.category_id}>
                 {category.name}
-              </label>
+              </option>
             ))}
-            {categories?.length === 0 && <span className="muted">No categories registered yet.</span>}
-          </div>
-        </fieldset>
+          </select>
+        </div>
 
-        <button type="submit" disabled={saving || !optionsReady || !title.trim() || !authorId}>
+        <button type="submit" disabled={saving || !optionsReady || !title.trim() || !authorId || !categoryId}>
           {editingId === null ? 'Add Book' : 'Save Changes'}
         </button>
         {editingId !== null && (
@@ -228,7 +228,7 @@ function ManageBooks() {
               <th>Title</th>
               <th>Author</th>
               <th>Year</th>
-              <th>Categories</th>
+              <th>Category</th>
               <th>Copies</th>
               <th>Actions</th>
             </tr>
@@ -240,7 +240,7 @@ function ManageBooks() {
                 <td>{book.title}</td>
                 <td>{book.author.name}</td>
                 <td>{book.publication_year}</td>
-                <td>{book.categories.map(category => category.name).join(', ') || '—'}</td>
+                <td>{book.category.name}</td>
                 <td>{book.total_copies}</td>
                 <td>
                   <button type="button" onClick={() => handleEditBook(book)} disabled={saving}>
